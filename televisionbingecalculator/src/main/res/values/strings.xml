@@ -6,7 +6,13 @@
 	<string name="title_activity_show_details">Show Details</string>
 	<string name="estimated_binge_time">%s</string>
 	<string name="episode_count">%s episodes</string>
-	<string name="runtime">%s mins</string>
+	<string name="runtime">%s mins avg</string>
+	<string name="runtime_unavailable">Runtime unavailable</string>
+	<string name="partial_time">%s (incomplete)</string>
+	<string name="details_failed">Could not load details. Tap to retry.</string>
+	<string name="providers_us">US streaming · JustWatch via TMDB\n%s</string>
+	<string name="welcome">Welcome to the \nTelevision Binge Calculator!</string>
+	<string name="search_failed">Search failed. Please try again.</string>
 
 
 	<plurals name="day">

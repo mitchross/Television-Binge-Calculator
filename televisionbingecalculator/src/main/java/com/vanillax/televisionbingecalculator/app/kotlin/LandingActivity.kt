@@ -7,27 +7,19 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
 import android.os.Build
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.transition.TransitionInflater
-import android.util.Log
 import android.view.KeyEvent
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
-import com.google.android.gms.actions.SearchIntents
 import com.vanillax.televisionbingecalculator.app.R
 import com.vanillax.televisionbingecalculator.app.kotlin.adapters.ShowsAdapter
 import com.vanillax.televisionbingecalculator.app.kotlin.enum.SearchType
-import com.vanillax.televisionbingecalculator.app.kotlin.network.TVBCLoggerService
 import com.vanillax.televisionbingecalculator.app.kotlin.network.TheMovieDBService
-import com.vanillax.televisionbingecalculator.app.kotlin.network.response.QueryResponse
 import com.vanillax.televisionbingecalculator.app.kotlin.utils.getViewModel
 import com.vanillax.televisionbingecalculator.app.kotlin.viewmodels.LandingActivityViewModel
-import com.vanillax.televisionbingecalculator.app.kotlin.viewmodels.PosterThumbnailViewModel
 import com.vanillax.televisionbingecalculator.app.tbc.adapters.SpacesItemDecoration
 
 /**
@@ -45,11 +37,9 @@ class LandingActivity : AppCompatActivity() {
 
         //Binding and View Model initilization
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main_material)
+        binding.root.applySystemInsets()
         viewModel = getViewModel {
-            LandingActivityViewModel(
-                    TheMovieDBService.create(this),
-                    TVBCLoggerService.create()
-            )
+            LandingActivityViewModel(TheMovieDBService.instance)
         }
 
         viewModel.landingViewState.observe(this, Observer {
@@ -104,14 +94,14 @@ class LandingActivity : AppCompatActivity() {
             if (actionId == EditorInfo.IME_ACTION_SEARCH ||
                     actionId == EditorInfo.IME_ACTION_DONE ||
                     actionId == EditorInfo.IME_ACTION_GO ||
-                    event.keyCode == KeyEvent.KEYCODE_ENTER
+                    event?.keyCode == KeyEvent.KEYCODE_ENTER
             ) {
 
                 val query = v.text.toString()
                 viewModel.onAction(LandingActivityViewModel.LandingAction.Search(query))
 
                 val inputMethodManager = this.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
-                inputMethodManager.hideSoftInputFromWindow(this.currentFocus!!.windowToken, 0)
+                inputMethodManager.hideSoftInputFromWindow(v.windowToken, 0)
 
                 true
             } else {
@@ -126,7 +116,7 @@ class LandingActivity : AppCompatActivity() {
 
         val intentAction = intent.action
 
-        if (SearchIntents.ACTION_SEARCH == intentAction) {
+        if (intentAction == Intent.ACTION_SEARCH || intentAction == "com.google.android.gms.actions.SEARCH_ACTION") {
             val query = intent.getStringExtra(SearchManager.QUERY)
             binding.searchField.setText(query)
         }

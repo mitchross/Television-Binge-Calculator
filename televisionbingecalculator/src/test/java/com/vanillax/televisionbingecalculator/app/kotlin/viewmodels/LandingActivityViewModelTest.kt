@@ -1,99 +1,48 @@
 package com.vanillax.televisionbingecalculator.app.kotlin.viewmodels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.Observer
 import com.vanillax.televisionbingecalculator.app.kotlin.enum.SearchType
-import com.vanillax.televisionbingecalculator.app.kotlin.network.TVBCLoggerService
 import com.vanillax.televisionbingecalculator.app.kotlin.network.TheMovieDBService
+import com.vanillax.televisionbingecalculator.app.kotlin.viewmodels.LandingActivityViewModel.LandingAction
+import io.reactivex.plugins.RxJavaPlugins
+import io.reactivex.schedulers.Schedulers
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
-import org.assertj.core.api.Assertions.assertThat
-import org.junit.Before
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import retrofit2.Retrofit
-import retrofit2.adapter.rxjava2.RxJava2CallAdapterFactory
-import retrofit2.converter.gson.GsonConverterFactory
 
-
-/**
- * Created by Nandeesh on 2019-07-07.
- */
 class LandingActivityViewModelTest {
+    @get:Rule val server = MockWebServer()
+    @get:Rule val instantTaskRule = InstantTaskExecutorRule()
 
-    @get:Rule
-    val server: MockWebServer = MockWebServer()
-
-    @get:Rule
-    val instantTaskRule: InstantTaskExecutorRule = InstantTaskExecutorRule()
-
-    private val okHttpClient = OkHttpClient.Builder().addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)).build()
-    private lateinit var movieDBService: TheMovieDBService
-    private lateinit var tvbcLoggerService: TVBCLoggerService
-    private lateinit var viewModel: LandingActivityViewModel
-
-    @Before
-    fun setUp() {
-
-        movieDBService = Retrofit.Builder()
-                .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
-                .addConverterFactory(GsonConverterFactory.create())
-                .client(okHttpClient)
-                .baseUrl(server.url("/"))
-                .build()
-                .create(TheMovieDBService::class.java)
-
-        tvbcLoggerService = Retrofit.Builder()
-                .addCallAdapterFactory(RxJava2CallAdapterFactory.create())
-                .addConverterFactory(GsonConverterFactory.create())
-                .client(okHttpClient)
-                .baseUrl(server.url("/"))
-                .build()
-                .create(TVBCLoggerService::class.java)
-    }
-
-
+    @After
+    fun reset() = RxJavaPlugins.reset()
 
     @Test
-    fun `test able to make search call inside viewmodel`() {
-        //given
-        viewModel = LandingActivityViewModel(movieDBService, tvbcLoggerService)
+    fun searchAndNavigateWithoutPostingSearchHistory() {
+        RxJavaPlugins.setIoSchedulerHandler { Schedulers.trampoline() }
+        val service = TheMovieDBService.create(server.url("/").toString(), OkHttpClient())
+        val vm = LandingActivityViewModel(service)
+        vm.landingViewState.observeForever { }
+        server.enqueue(MockResponse().setBody("""{"results":[{"id":1396,"original_name":"Breaking Bad"}]}"""))
+        vm.onAction(LandingAction.Search("Breaking Bad"))
+        assertEquals("/search/tv?query=Breaking%20Bad", server.takeRequest().path)
+        val state = vm.landingViewState.value!!
+        assertEquals(SearchType.TV, state.searchType)
+        assertEquals(1396, state.showPosterListings.single().id)
+        vm.onAction(LandingAction.NavigateToDetails(1396, "", "Breaking Bad"))
+        assertEquals(LandingActivityViewModel.LandingEvent.ShowDetails(1396, "", "Breaking Bad", SearchType.TV),
+            vm.landingViewState.value!!.landingEvent!!.value)
+        assertEquals(1, server.requestCount)
 
-        server.enqueue(MockResponse().setBody(
-                """
-                    {
-                        "results" : [
-                            {"id": 1, "poster_path": "www.posterpath.com", "original_name": "MarvelAvengers", "original_title": "Avengers ultron", "vote_average": 4.3},
-                            {"id": 2, "poster_path": "www.posterpath.com", "original_name": "MarvelAvengers", "original_title": "Avengers civil war", "vote_average": 4.1},
-                            {"id": 3, "poster_path": "www.posterpath.com", "original_name": "MarvelAvengers", "original_title": "Avengers infinity", "vote_average": 4.2},
-                            {"id": 4, "poster_path": "www.posterpath.com", "original_name": "MarvelAvengers", "original_title": "Avengers ending", "vote_average": 4.6}
-                        ]
-                    }
-                """.trimIndent()
-        ))
-
-        //when
-        viewModel.onGetSearchShow("Avengers")
-
-        server.takeRequest().also { request ->
-            assertThat(request.method).isEqualTo("GET")
-            assertThat(request.path).contains("search/tv?")
-        }
-
-        viewModel.queryResponse.value!!.also {
-            assertThat(it.searchType).isEqualTo(SearchType.TV)
-            assertThat(it.showPosterListing.size).isEqualTo(4)
-            assertThat(it.showPosterListing[0].movie_title).isEqualTo("Avengers ultron")
-            assertThat(it.showPosterListing[3].movie_title).isEqualTo("Avengers ending")
-        }
-
+        server.enqueue(MockResponse().setResponseCode(401))
+        vm.onAction(LandingAction.MovieClicked)
+        assertEquals("/search/movie?query=Breaking%20Bad", server.takeRequest().path)
+        assertTrue(vm.landingViewState.value!!.searchFailed)
+        assertTrue(vm.landingViewState.value!!.showPosterListings.isEmpty())
     }
-
-    //Todo add more test cases
-
 }

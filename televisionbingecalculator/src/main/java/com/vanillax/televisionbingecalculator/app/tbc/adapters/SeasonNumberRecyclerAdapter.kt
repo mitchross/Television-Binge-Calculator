@@ -7,16 +7,12 @@ import com.vanillax.televisionbingecalculator.app.util.bindingadapter.BaseDataBi
 import com.vanillax.televisionbingecalculator.app.util.bindingadapter.DataBoundViewHolder
 import com.vanillax.televisionbingecalculator.app.viewmodel.SeasonNumberViewModelItem
 
-class SeasonNumberRecyclerAdapter( private val listener: SeasonNumberViewModelItem.SeasonNumberViewModelitemCallback) : BaseDataBindingAdapter<ViewDataBinding>() {
+class SeasonNumberRecyclerAdapter : BaseDataBindingAdapter<ViewDataBinding>() {
 
     internal var seasonList: ArrayList<SeasonNumberViewModelItem> = arrayListOf()
 
-    fun setSeasonList(seasonNumberViewmodelList: ArrayList<SeasonNumberViewModelItem>) {
+    fun setSeasonList(seasonNumberViewmodelList: List<SeasonNumberViewModelItem>) {
         seasonList.clear()
-        for( s in seasonNumberViewmodelList)
-        {
-            seasonList.add(SeasonNumberViewModelItem(s.number,listener))
-        }
         seasonList.addAll(seasonNumberViewmodelList)
 
         notifyDataSetChanged()
@@ -27,7 +23,6 @@ class SeasonNumberRecyclerAdapter( private val listener: SeasonNumberViewModelIt
     override fun bindItem(holder: DataBoundViewHolder<ViewDataBinding>?, position: Int, payloads: MutableList<Any>?) {
         if (holder != null) {
             holder.binding.setVariable(BR.viewModel, seasonList[position] )
-            holder.binding.setVariable(BR.listener, listener)
         }
     }
 

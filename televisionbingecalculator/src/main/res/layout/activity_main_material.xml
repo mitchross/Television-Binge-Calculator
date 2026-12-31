@@ -171,7 +171,7 @@
             android:layout_marginTop="40dp"
             android:gravity="center"
             android:visibility="@{viewState.emptyShowVisibility}"
-            android:text="Welcome to the \nTelevision Binge Calculator!"
+            android:text="@{viewState.searchFailed ? @string/search_failed : @string/welcome}"
             android:textColor="@android:color/white"
             android:textSize="24sp"
             android:textStyle="bold"

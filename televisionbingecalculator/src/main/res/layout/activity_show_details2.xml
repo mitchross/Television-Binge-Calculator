@@ -20,19 +20,10 @@
             style="?android:attr/progressBarStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="@{safeUnbox(object.isLoading())}"
+            android:visibility="@{safeUnbox(object.isLoading)}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <include
-            android:id="@+id/toolbar"
-            layout="@layout/toolbar_transparent"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
@@ -45,6 +36,15 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:src="@drawable/bbreakingbad" />
+
+        <include
+            android:id="@+id/toolbar"
+            layout="@layout/toolbar_transparent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <View
             android:id="@+id/blue_bar"
@@ -103,23 +103,6 @@
             tools:text="(1986)" />
 
         <TextView
-            android:id="@+id/imdb_score"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="4dp"
-            android:autoSizeMaxTextSize="14sp"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeStepGranularity="1px"
-            android:autoSizeTextType="uniform"
-            android:fontFamily="sans-serif-light"
-            android:textColor="@android:color/white"
-            android:visibility="visible"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintLeft_toRightOf="@id/year"
-            app:layout_constraintTop_toTopOf="@id/category_title"
-            tools:text="IMDB Score: 80" />
-
-        <TextView
             android:id="@+id/category_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -147,7 +130,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/category_title" />
-        <!--text_helper="@{object.totalBingeTimeString}"-->
 
         <TextView
             android:id="@+id/binge_time"
@@ -228,7 +210,7 @@
             android:fontFamily="sans-serif-light"
             android:textColor="@android:color/white"
             android:textSize="18sp"
-            android:visibility="@{safeUnbox(!object.isMovie())}"
+            android:visibility="@{!object.isMovie()}"
             app:layout_constraintBottom_toTopOf="@id/available_title"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/episode_runtime"
@@ -243,43 +225,22 @@
             android:fontFamily="sans-serif-light"
             android:textColor="@android:color/white"
             android:textSize="18sp"
-            android:visibility="@{safeUnbox(!object.isMovie())}"
+            android:visibility="@{!object.isMovie()}"
             app:layout_constraintBottom_toBottomOf="@id/episode_total"
             app:layout_constraintStart_toEndOf="@id/episode_total"
             app:layout_constraintEnd_toEndOf="parent"
             tools:text="30 minutes" />
 
         <TextView
-            android:id="@+id/metacritic_score"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-light"
-            android:textColor="@android:color/white"
-            android:visibility="visible"
-            tools:text="Metacritic Score: 80" />
-
-        <TextView
             android:id="@+id/available_title"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Available to stream on"
+            android:padding="8dp"
+            android:gravity="center"
             android:textColor="@android:color/white"
-            app:layout_constraintBottom_toTopOf="@+id/steaming_logo_recycler_view"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/steaming_logo_recycler_view"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:orientation="horizontal"
-            android:gravity="center_horizontal"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            tools:listitem="@layout/streaming_source" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
 </layout>
