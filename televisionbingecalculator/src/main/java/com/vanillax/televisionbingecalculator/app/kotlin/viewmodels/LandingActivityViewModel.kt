@@ -1,28 +1,21 @@
 package com.vanillax.televisionbingecalculator.app.kotlin.viewmodels
 
-import android.util.Log
 import android.view.View
 import androidx.lifecycle.*
 import com.vanillax.televisionbingecalculator.app.kotlin.enum.SearchType
-import com.vanillax.televisionbingecalculator.app.kotlin.network.TVBCLoggerService
 import com.vanillax.televisionbingecalculator.app.kotlin.network.TheMovieDBService
 import com.vanillax.televisionbingecalculator.app.kotlin.network.response.QueryResponse
 import com.vanillax.televisionbingecalculator.app.kotlin.network.response.ShowPosterListing
-import com.vanillax.televisionbingecalculator.app.serverapi.TVBCLogger.SearchTerm
 import com.vanillax.televisionbingecalculator.app.udf.UIEvent
 import io.reactivex.Single
-import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.CompositeDisposable
-import io.reactivex.functions.Consumer
 import io.reactivex.schedulers.Schedulers
-import retrofit2.Response
 
 /**
  * Created by mitchross on 4/14/18.
  */
 class LandingActivityViewModel(
-        private val service: TheMovieDBService,
-        private val tvbcLoggerService: TVBCLoggerService
+        private val service: TheMovieDBService
 ) : ViewModel() {
 
     private val _landingViewState = MediatorLiveData<LandingViewState>()
@@ -67,6 +60,7 @@ class LandingActivityViewModel(
                 tvSelectionVisibility = if (queryResponse.value?.data?.searchType == SearchType.TV) View.VISIBLE else View.GONE,
                 searchQuery = searchQuery.value.orEmpty(),
                 landingEvent = uiEvent.value,
+                searchFailed = queryResponse.value is Resource.Failure,
                 hasShowsVisibility = if (queryResponse.value?.data?.showPosterListing.isNullOrEmpty()) View.GONE else View.VISIBLE,
                 emptyShowVisibility = if (queryResponse.value?.data?.showPosterListing.isNullOrEmpty()) View.VISIBLE else View.GONE
         )?.let {
@@ -98,34 +92,15 @@ class LandingActivityViewModel(
 
             is LandingAction.NavigateToDetails -> {
 
-                action.title?.let {
-
-                    _landingViewState.value?.searchType?.let {
-
-                        when (it) {
-                            SearchType.MOVIE -> "Movie: $it"
-                            SearchType.TV -> "TV: $it"
-                        }.run {
-
-                            tvbcLoggerService.postSearchTerm(SearchTerm(this))
-                                    .subscribeOn(Schedulers.io())
-                                    .observeOn(AndroidSchedulers.mainThread())
-                                    .subscribe({
-                                        Log.d(this.javaClass.simpleName, "Post search term call completed")
-                                    }, {
-                                        //no-op
-                                    })
-                        }
-
-                        uiEvent.postValue(UIEvent.create(LandingEvent.ShowDetails(action.id, action.url, action.title.orEmpty(), it)))
-                    }
-                }
+                val type = landingViewState.value?.searchType ?: return
+                uiEvent.value = UIEvent.create(LandingEvent.ShowDetails(action.id, action.url, action.title.orEmpty(), type))
             }
         }
     }
 
     private fun search(searchType: SearchType) {
 
+        compositeDisposable.clear()
         if (searchQuery.value.isNullOrEmpty()) {
             queryResponse.postValue(Resource.Stale(queryResponse.value?.data?.copy(searchType = searchType)))
             return
@@ -153,7 +128,7 @@ class LandingActivityViewModel(
                     }))
 
                 }, {
-                    Log.d(this.javaClass.simpleName, it.message.orEmpty())
+                    queryResponse.postValue(Resource.Failure(QueryResponse(emptyList(), searchType), it))
                 }).also {
                     compositeDisposable.add(it)
                 }
@@ -165,6 +140,7 @@ class LandingActivityViewModel(
                                 val movieSelectionVisibility: Int = View.GONE,
                                 val emptyShowVisibility: Int = View.VISIBLE,
                                 val hasShowsVisibility: Int = View.GONE,
+                                val searchFailed: Boolean = false,
                                 val searchQuery: String = "",
                                 val landingEvent: UIEvent<LandingEvent>? = null)
 

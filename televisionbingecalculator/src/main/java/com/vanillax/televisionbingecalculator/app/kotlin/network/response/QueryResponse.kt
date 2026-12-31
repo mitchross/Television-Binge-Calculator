@@ -12,18 +12,15 @@ data class QueryResponse(@SerializedName("results") val showPosterListing: List<
 
 data class ShowPosterListing(
         val id: Int,
-        @SerializedName("poster_path") val posterPath: String,
-        @SerializedName("original_name") val original_name: String,
-        @SerializedName("original_title") val movie_title: String,
+        @SerializedName("poster_path") val posterPath: String?,
+        @SerializedName("original_name") val original_name: String?,
+        @SerializedName("original_title") val movie_title: String?,
         @SerializedName("vote_average") var vote: Double
 )
 
 class TVShowByIdResponse(
         @SerializedName("backdrop_path")
         var imageUrl: String?,
-
-        @SerializedName("episode_run_time")
-        var episodeRunTimeArray: IntArray = intArrayOf(0),
 
         @SerializedName("original_name")
         var title: String? = null,
@@ -82,3 +79,14 @@ data class CastResponse(
         var castList: List<Cast>? = null
 )
 
+
+data class SeasonResponse(val episodes: List<Episode>?)
+data class Episode(val runtime: Int?)
+
+data class Providers(val results: Map<String, ProviderRegion>?) {
+    fun usSubscriptions() = results?.get("US")?.flatrate.orEmpty()
+        .mapNotNull { it.name?.trim() }.filter { it.isNotEmpty() }.distinct()
+}
+
+data class ProviderRegion(val flatrate: List<Provider>?)
+data class Provider(@SerializedName("provider_name") val name: String?)

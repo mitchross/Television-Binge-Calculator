@@ -3,7 +3,8 @@ package com.vanillax.televisionbingecalculator.app.viewmodel
 import androidx.databinding.ObservableInt
 import com.vanillax.televisionbingecalculator.app.R
 
-class SeasonNumberViewModelItem(internal var number: Int,
+class SeasonNumberViewModelItem(internal val number: Int,
+                                selected: Int,
                                 seasonClickListener: SeasonNumberViewModelitemCallback) {
 
     interface SeasonNumberViewModelitemCallback {
@@ -18,7 +19,7 @@ class SeasonNumberViewModelItem(internal var number: Int,
     var textColor: ObservableInt = ObservableInt(R.color.material_gray_200)
 
     init {
-        if (number == 0) {
+        if (number == selected) {
             textColor.set(R.color.material_blue)
         }
     }

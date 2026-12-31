@@ -1,173 +1,61 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'io.fabric'
-apply plugin: 'com.google.firebase.firebase-perf'
-
-buildscript {
-
-    ext.kotlin_version = '1.3.50'
-
-
-    repositories {
-        jcenter()
-        maven { url 'https://maven.fabric.io/public' }
-        maven { url 'https://maven.google.com' }
-        google()
-    }
-
-    dependencies {
-        classpath 'io.fabric.tools:gradle:1.+'
-        classpath 'com.google.gms:google-services:4.3.2'
-        classpath 'com.android.tools.build:gradle:3.5.1'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'io.fabric.tools:gradle:1.31.1'
-        classpath 'com.google.firebase:perf-plugin:1.3.1'
-
-
-    }
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.kapt'
 }
 
-
-repositories {
-    jcenter()
-    maven { url 'https://maven.fabric.io/public' }
-    maven { url 'https://maven.google.com' }
-}
-
+def tmdbKey = providers.environmentVariable('TMDB_API_KEY')
+        .orElse(providers.gradleProperty('TMDB_API_KEY')).getOrElse('')
 
 android {
-    compileSdkVersion 29
-    buildToolsVersion '29.0.2'
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-    dexOptions {
-        javaMaxHeapSize "4g"
-        preDexLibraries = false
-    }
-
+    namespace 'com.vanillax.televisionbingecalculator.app'
+    compileSdk 36
 
     defaultConfig {
-        minSdkVersion 19
-        targetSdkVersion 29
-        versionCode 57
-        versionName '3.8.01'
-
-        multiDexEnabled true
-
-    }
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
-            debuggable false
-        }
-    }
-    packagingOptions {
-        exclude 'META-INF/services/javax.annotation.processing.Processor'
-        exclude 'LICENSE.txt'
-        exclude 'META-INF/license/LICENSE.base64.txt'
-        exclude 'META-INF/NOTICE.txt'
-        exclude 'META-INF/LICENSE.txt'
-        exclude 'META-INF/rxjava.properties'
-        exclude 'META-INF/MANIFEST.MF'
-
-    }
-    productFlavors {
+        applicationId 'com.vanillax.televisionbingecalculator.app'
+        minSdk 21
+        targetSdk 36
+        versionCode 58
+        versionName '3.8.2'
+        buildConfigField 'String', 'TMDB_API_KEY', groovy.json.JsonOutput.toJson(tmdbKey)
     }
 
-    dataBinding {
-        enabled = true
+    buildFeatures {
+        dataBinding true
+        buildConfig true
     }
-
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
     testOptions {
         unitTests.returnDefaultValues = true
     }
 }
 
-crashlytics { instantAppSupport true }
-
-configurations {
-    apt
+tasks.configureEach {
+    if (name == 'packageRelease' || name == 'packageReleaseBundle') {
+        doFirst {
+            if (tmdbKey.isBlank()) throw new GradleException('Set TMDB_API_KEY before packaging a release.')
+        }
+    }
 }
-
-ext {
-    supportLibVersion = "28.0.0"
-    lifecycle_version = "2.1.0"
-}
-
 
 dependencies {
-    implementation fileTree(include: ['*.jar'], dir: 'libs')
-
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.3.50"
-
-    implementation 'androidx.cardview:cardview:1.0.0'
-    implementation 'androidx.vectordrawable:vectordrawable-animated:1.1.0'
-    implementation 'androidx.media:media:1.1.0'
-
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-
-    implementation 'androidx.recyclerview:recyclerview:1.1.0-beta05'
-    implementation 'com.google.android.material:material:1.1.0-beta01'
-
-    implementation 'de.hdodenhof:circleimageview:3.0.1'
-    implementation 'com.squareup.retrofit2:retrofit:2.6.2'
-    implementation 'com.squareup.retrofit2:adapter-rxjava2:2.6.2'
-    implementation 'com.squareup.retrofit2:converter-gson:2.6.2'
-    implementation 'com.squareup.picasso:picasso:2.71828'
-    implementation 'com.squareup.okhttp3:logging-interceptor:4.2.2'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'de.hdodenhof:circleimageview:3.1.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:adapter-rxjava2:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
-    implementation 'io.reactivex:rxjava:1.3.8'
-    implementation 'com.jakewharton.rxbinding:rxbinding:1.0.1'
-    implementation 'org.roboguice:roboguice:4.0.0'
-    implementation 'com.squareup:otto:1.3.8'
-    implementation 'com.github.bumptech.glide:glide:4.9.0'
-    kapt 'com.github.bumptech.glide:compiler:4.10.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.0.0-beta2'
-    implementation 'androidx.constraintlayout:constraintlayout-solver:2.0.0-beta2'
-    implementation 'androidx.multidex:multidex:2.0.1'
-    implementation 'com.crashlytics.sdk.android:crashlytics:2.10.1'
-    implementation 'com.google.firebase:firebase-core:17.2.0'
-    implementation 'com.google.firebase:firebase-perf:19.0.0'
 
-
-    //Architecture components
-
-    // ViewModel and LiveData
-    implementation "androidx.lifecycle:lifecycle-extensions:$lifecycle_version"
-    kapt "androidx.lifecycle:lifecycle-compiler:$lifecycle_version"
-    implementation "androidx.lifecycle:lifecycle-common-java8:$lifecycle_version"
-    // optional - ReactiveStreams support for LiveData
-    implementation "androidx.lifecycle:lifecycle-reactivestreams:$lifecycle_version" // For Kotlin use lifecycle-reactivestreams-ktx
-
-
-
-    //TODO  add room and stretch (add Android KTX)
-
-    //Test Dependencies
-
-    testImplementation 'junit:junit:4.13-beta-2'
-    testImplementation 'org.mockito:mockito-core:2.28.2'
-    testImplementation "org.mockito:mockito-inline:2.28.2"
-    testImplementation 'com.nhaarman.mockitokotlin2:mockito-kotlin:2.1.0'
-    testImplementation 'org.jetbrains.kotlin:kotlin-test-junit:1.3.21'
-    testImplementation 'com.squareup.okhttp3:mockwebserver:3.14.2'
-    testImplementation 'org.assertj:assertj-core:3.13.2'
-
-
-    // Test helpers for LiveData
-    testImplementation "androidx.arch.core:core-testing:$lifecycle_version"
-
-    androidTestImplementation 'junit:junit:4.13-beta-2'
-    androidTestImplementation 'org.mockito:mockito-android:2.28.2'
-    androidTestImplementation 'org.jetbrains.kotlin:kotlin-test-junit:1.3.50'
-
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'androidx.arch.core:core-testing:2.2.0'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
 }
-
-
-apply plugin: 'com.google.gms.google-services'
